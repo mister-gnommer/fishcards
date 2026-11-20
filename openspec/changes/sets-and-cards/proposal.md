@@ -33,7 +33,7 @@ Cards are the first user-written content the app renders. The `bootstrap` design
 ## Impact
 
 - **New code:** a Drizzle schema for `card_set` and `card` in `src/db/`, the second migration in `drizzle/`, a data-access module that scopes every query to the signed-in user, server actions, the set and card pages under `src/app/[locale]/sets/`, a Markdown component, shadcn/ui form and dialog components, and unit and e2e tests.
-- **Changed code:** `src/proxy.ts` generates the CSP nonce around the next-intl middleware and now also runs on paths with a dot, `next.config.ts` drops its static CSP, and `src/app/[locale]/sets/page.tsx` replaces the placeholder.
+- **Changed code:** `src/proxy.ts` generates the CSP nonce for every request reaching Next.js, including dotted paths and API/framework HTML fallbacks, while locale routing only applies to page paths. `next.config.ts` drops its static CSP, and `src/app/[locale]/sets/page.tsx` replaces the placeholder. Deleting a set invalidates cached pages before redirecting.
 - **New dependency (exact version):** `react-markdown` (10.1.0 at planning time). Other shadcn/ui components may bring in their own pinned dependencies.
 - **Cloudflare:** CI applies one new migration to `fishcards-db` on merge. No new secrets.
-- **Tests:** `.dev.vars.example` allowlists one e2e email per test file, plus an "other" user for the privacy tests. Test files run in parallel, and signing in resets that user's data.
+- **Tests:** `.dev.vars.example` allowlists one e2e email per test file, plus an "other" user for the privacy tests. Tests use one worker to avoid local D1 contention, and signing in resets that user's data.

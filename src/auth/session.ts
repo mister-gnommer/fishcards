@@ -1,5 +1,7 @@
 import { headers } from "next/headers";
 import { cache } from "react";
+import { getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { getEnv } from "@/env";
 import { isAllowed } from "./allowlist";
 import { getAuth } from "./server";
@@ -19,3 +21,12 @@ export const getSessionUser = cache(async () => {
     ? session.user
     : null;
 });
+
+/** Requires a still-allowlisted session for pages and every mutation entry point. */
+export async function requireSessionUser() {
+  const user = await getSessionUser();
+  if (!user) {
+    return redirect({ href: "/", locale: await getLocale() });
+  }
+  return user;
+}

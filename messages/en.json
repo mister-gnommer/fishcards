@@ -26,6 +26,47 @@
   },
   "SetsPage": {
     "title": "Your sets",
-    "empty": "You don't have any sets yet. Creating them is coming soon."
+    "empty": "You don't have any sets yet.",
+    "name": "Set name",
+    "create": "Create set",
+    "rename": "Rename set",
+    "cardCount": "{count, plural, one {# card} other {# cards}}"
+  },
+  "Validation": {
+    "name": {
+      "required": "Set name is required.",
+      "tooLong": "Set name can be at most 100 characters."
+    },
+    "term": {
+      "required": "Term is required.",
+      "tooLong": "Term can be at most 200 characters."
+    },
+    "description": {
+      "required": "Description is required.",
+      "tooLong": "Description can be at most 2,000 characters."
+    }
+  },
+  "DeleteDialog": {
+    "deleteSet": "Delete set",
+    "deleteCard": "Delete card",
+    "cardWarning": "This card will be permanently deleted.",
+    "setWarning": "This set and its {count, plural, one {# card} other {# cards}} will be permanently deleted.",
+    "cancel": "Cancel",
+    "confirm": "Delete permanently"
+  },
+  "Cards": {
+    "add": "Add card",
+    "edit": "Edit card",
+    "save": "Save card",
+    "term": "Term",
+    "description": "Description",
+    "empty": "This set has no cards yet.",
+    "allHidden": "All cards are hidden.",
+    "showHidden": "Show hidden",
+    "hideHidden": "Hide hidden",
+    "hidden": "Hidden",
+    "hide": "Hide",
+    "unhide": "Unhide",
+    "back": "Back to set"
   }
 }

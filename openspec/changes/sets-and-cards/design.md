@@ -43,6 +43,7 @@ The behavior is in `specs/card-sets`, `specs/cards` and `specs/web-security`. Th
 ### Server actions for mutations, `requireSessionUser()` for auth
 - `src/auth/session.ts` gains `requireSessionUser()`: it returns `getSessionUser()`'s user or redirects to the landing page in the current locale. Pages and actions call it first. It's the only auth change, a few lines next to the existing helper.
 - Actions live next to their pages (`actions.ts`, `"use server"`). Each one calls `requireSessionUser()`, reads `FormData`, validates, calls the data module, then either `redirect()`s (after creating or deleting a set, and after editing a card, back to its set) or calls `refresh()` from `next/cache` (Next 16) to re-render the current page.
+- Set deletion calls `refresh()` before redirecting to invalidate cached dynamic pages, so Back cannot restore the deleted set and its cards. Card editing revalidates its set's page before redirecting so cached hidden-card views update too.
 - Ids travel as hidden form inputs, not through `action.bind(null, id)`. Next encrypts bound arguments, so e2e tests couldn't post another user's id, and the user filter is the protection either way.
 - Ids from forms are untrusted input. The data module's user filter is what protects them, and an action that gets "not found" calls `notFound()`.
 - Next.js already rejects server action requests whose `Origin` doesn't match the host, which is the CSRF protection here. Nothing extra.
@@ -81,19 +82,19 @@ A server component `CardMarkdown` renders with `react-markdown` (exact version),
 
 `next.config.ts` drops its CSP entry and keeps the other headers. Keeping it wouldn't break anything (the browser enforces each policy separately, and the static one allows everything the nonce one does), but it would be a second source of truth that adds no protection.
 - **Why styles keep `'unsafe-inline'`:** a nonce in `style-src` makes browsers ignore `'unsafe-inline'`, which blocks the `style` attributes that server-rendered components emit. The threat this policy addresses is script injection, and style injection without scripts is low-risk here.
-- **Scope:** the matcher skips only `/api`, `trpc`, `_next` and `_vercel`. It no longer skips paths with a dot: real files never reach the Worker, because Workers static assets are served before it runs, so a dotted path that gets here is a page (for example `/en/x.y`, rendered by `[locale]/[...rest]`). For those the proxy skips next-intl, which would try to add a locale, and returns `NextResponse.next({ request: { headers } })` with the policy. `/api` responses are JSON and get no CSP.
+- **Scope:** the matcher covers every request reaching Next.js, so unknown API/framework paths and prefix lookalikes cannot lose CSP on their HTML fallbacks. Only locale routing is skipped for dotted paths and the exact `/api`, `/trpc`, `/_next` and `/_vercel` namespaces (including descendants); those use `NextResponse.next({ request: { headers } })` with the policy. `/apiary` still gets normal locale routing. Cloudflare serves real static assets before the Worker; API and other non-HTML responses may also carry CSP.
 - **Alternative:** keep the static CSP. Rejected by the owner: defense in depth now that user content is rendered.
 
 ### Tests
 - **Vitest:** `parseSetName` and `parseCard`: required fields, surrounding spaces, exact limits, and limits with multi-byte characters.
-- **e2e** (`e2e/sets.spec.ts`, `e2e/cards.spec.ts`), signed in through the existing `signIn()` helper. Each spec file uses its own allowlisted emails (`e2e-sets@`, `e2e-sets-other@`, `e2e-cards@`, `e2e-cards-other@`, `e2e-csp@example.com`; `auth.spec` keeps `e2e@`): Playwright runs files in parallel, and `signIn()` starts by deleting the user, which now cascades to their sets and cards.
-  - Create, rename and delete a set; sets are listed oldest first. The delete confirmation shows the card count, deleting removes the set and its cards, and cancelling keeps them.
+- **e2e** (`e2e/sets.spec.ts`, `e2e/cards.spec.ts`), signed in through the existing `signIn()` helper. Each spec file uses its own allowlisted emails (`e2e-sets@`, `e2e-sets-other@`, `e2e-cards@`, `e2e-cards-other@`, `e2e-csp@example.com`; `auth.spec` keeps `e2e@`). Playwright uses one worker because concurrent Miniflare instances sharing the local D1 file caused database locks and failed reads. `signIn()` starts by deleting the user, which now cascades to their sets and cards.
+  - Create, rename and delete a set; sets are listed oldest first. The delete confirmation shows the card count, deleting removes the set and its cards, Back shows not found after deletion, and cancelling keeps them.
   - Add, edit and delete a card, with validation messages for an empty field and an over-long field. The over-long one is submitted with the input's value set directly, since no `maxLength` stops it.
   - Hide a card, find it with "show hidden", and unhide it.
   - Markdown: bold and a list render. For the `<script>`/`<b>` term, the image and the `javascript:` link the test asserts on the DOM: no `script`, `b` or `img` element inside the card, the raw text visible, the link without `href`. Network or execution checks alone would pass even with a wrong Markdown config, because the CSP blocks those too.
   - Privacy: a second allowlisted user gets "not found" on the first user's set and card URLs, and posting the rename, delete-set, add-card, hide and delete-card forms with another user's id (hidden input changed in the page) changes nothing.
   - Account removal: an e2e support helper deletes a user who owns a set with cards and checks that no `card_set` or `card` rows remain.
-  - CSP: two loads of `/en` carry different nonces in the header, the page's `<script>` tags carry the nonce, `/en/x.y` carries a nonce policy, and the full flow logs no `securitypolicyviolation`.
+  - CSP: two loads of `/en` carry different nonces in the header, the page's `<script>` tags carry the nonce, `/en/x.y` and API/framework HTML fallbacks carry a nonce policy, auth API requests avoid locale redirects, and the full flow logs no `securitypolicyviolation`.
 - `.dev.vars.example` sets `ALLOWED_EMAILS` to all six e2e emails. CI copies it as-is, apart from the secret.
 - `e2e/security-headers.spec.ts` keeps its checks. They now cover the proxy's header instead of the config's.
 

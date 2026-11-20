@@ -61,6 +61,10 @@ A user SHALL be able to delete a set they own. Before deleting, the system SHALL
 - **WHEN** the user cancels the confirmation
 - **THEN** the set and its cards remain
 
+#### Scenario: Back after deleting a set
+- **WHEN** the user confirms deleting a set and returns to its page with the browser's Back button
+- **THEN** the "not found" page is shown instead of the cached set and cards
+
 ### Requirement: Sets are private to their owner
 A user SHALL only see and change their own sets. Opening, renaming or deleting another user's set SHALL behave as if the set doesn't exist, and SHALL NOT reveal whether it does.
 

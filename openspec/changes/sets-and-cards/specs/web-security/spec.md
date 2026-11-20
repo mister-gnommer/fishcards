@@ -17,6 +17,11 @@ Every HTML page the app renders, including "not found" pages for unknown paths, 
 - **WHEN** a page contains an inline script without the response's nonce
 - **THEN** the browser refuses to run it
 
+#### Scenario: Unknown path with an API or framework prefix
+- **WHEN** a user opens an unknown path such as `/apiary`, `/api/no-such-route`, `/trpc/no-such-route`, `/_next/no-such-route` or `/_vercel/no-such-route`
+- **THEN** the HTML "not found" response restricts scripts to a nonce
+- **AND** existing API and framework routes keep working without locale redirects
+
 #### Scenario: Pages work under the policy
 - **WHEN** a user signs in, creates a set, adds a card and signs out
 - **THEN** every step works and the browser reports no script blocked by the policy
