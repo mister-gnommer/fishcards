@@ -41,10 +41,10 @@ export default async function SetPage({ params, searchParams }: PageProps<"/[loc
       {cards.length === 0 && <p>{c(set.cardCount === 0 ? "empty" : "allHidden")}</p>}
       <div className="flex flex-col gap-4">
         {cards.map((card) => (
-          <article key={card.id} className={`min-w-0 rounded-lg border p-4 ${card.hidden ? "opacity-50" : ""}`}>
+          <article key={card.id} className={`min-w-0 rounded-lg border p-4 [&_ul]:list-inside [&_ul]:list-disc [&_ol]:list-inside [&_ol]:list-decimal ${card.hidden ? "border-dashed bg-muted/50" : ""}`}>
             {card.hidden && <span className="rounded bg-muted px-2 py-1 text-sm">{c("hidden")}</span>}
-            <div className="break-words font-semibold"><CardMarkdown>{card.term}</CardMarkdown></div>
-            <div className="mt-2 line-clamp-4 break-words [&_ul]:list-inside [&_ul]:list-disc [&_ol]:list-inside [&_ol]:list-decimal">
+            <div className={`break-words font-semibold ${card.hidden ? "text-muted-foreground" : ""}`}><CardMarkdown>{card.term}</CardMarkdown></div>
+            <div className={`mt-2 line-clamp-4 break-words ${card.hidden ? "text-muted-foreground" : ""}`}>
               <CardMarkdown>{card.description}</CardMarkdown>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-3">

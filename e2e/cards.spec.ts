@@ -30,7 +30,7 @@ test("validate, add in order, edit while hidden, unhide and delete with confirma
   await expect(page.getByText("3 cards", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Show hidden", exact: true }).click();
   await expect(middle.getByText("Hidden", { exact: true })).toBeVisible();
-  await expect(middle).toHaveClass(/opacity-50/);
+  await expect(middle).toHaveClass(/bg-muted\/50/);
   await middle.getByRole("link", { name: "Edit card", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Edit card", exact: true })).toBeVisible();
   await page.getByLabel("Description", { exact: true }).fill("two (edited)");
@@ -43,7 +43,7 @@ test("validate, add in order, edit while hidden, unhide and delete with confirma
   await expect(middle.getByText("Hidden", { exact: true })).toBeVisible();
   await middle.getByRole("button", { name: "Unhide", exact: true }).click();
   await expect(middle.getByText("Hidden", { exact: true })).toHaveCount(0);
-  await expect(middle).not.toHaveClass(/opacity-50/);
+  await expect(middle).not.toHaveClass(/bg-muted\/50/);
   await page.getByRole("link", { name: "Hide hidden", exact: true }).click();
   await expect(page.getByRole("article")).toHaveCount(3);
   const last = page.getByRole("article").filter({ hasText: "tres" });

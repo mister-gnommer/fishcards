@@ -14,7 +14,11 @@ test("sets start empty, validate names, trim and list oldest first with counts i
     await expect(page.getByRole("alert").filter({ hasText: error })).toBeVisible();
     await expect(page.getByLabel("Set name")).toHaveValue(name);
   }
-  await createSet(page, "  Spanish  ");
+  await page.getByLabel("Set name").fill("  Spanish  ");
+  await page.getByRole("button", { name: "Create set", exact: true }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
+  await expect(page.getByLabel("Set name")).toHaveValue("");
+  await expect(page.getByRole("link", { name: "Spanish", exact: true })).toBeVisible();
   await createSet(page, "Chemistry");
   await page.goto("/en/sets");
   await expect(page.locator("main li")).toHaveText(["Spanish0 cards", "Chemistry0 cards"]);

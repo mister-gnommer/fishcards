@@ -42,7 +42,7 @@ The behavior is in `specs/card-sets`, `specs/cards` and `specs/web-security`. Th
 
 ### Server actions for mutations, `requireSessionUser()` for auth
 - `src/auth/session.ts` gains `requireSessionUser()`: it returns `getSessionUser()`'s user or redirects to the landing page in the current locale. Pages and actions call it first. It's the only auth change, a few lines next to the existing helper.
-- Actions live next to their pages (`actions.ts`, `"use server"`). Each one calls `requireSessionUser()`, reads `FormData`, validates, calls the data module, then either `redirect()`s (after creating or deleting a set, and after editing a card, back to its set) or calls `refresh()` from `next/cache` (Next 16) to re-render the current page.
+- Actions live next to their pages (`actions.ts`, `"use server"`). Each one calls `requireSessionUser()`, reads `FormData`, validates, calls the data module, then either `redirect()`s (after deleting a set, and after editing a card, back to its set) or calls `refresh()` from `next/cache` (Next 16) to re-render the current page.
 - Set deletion calls `refresh()` before redirecting to invalidate cached dynamic pages, so Back cannot restore the deleted set and its cards. Card editing revalidates its set's page before redirecting so cached hidden-card views update too.
 - Ids travel as hidden form inputs, not through `action.bind(null, id)`. Next encrypts bound arguments, so e2e tests couldn't post another user's id, and the user filter is the protection either way.
 - Ids from forms are untrusted input. The data module's user filter is what protects them, and an action that gets "not found" calls `notFound()`.

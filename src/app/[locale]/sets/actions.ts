@@ -1,10 +1,9 @@
 "use server";
 
-import { getLocale } from "next-intl/server";
+import { refresh } from "next/cache";
 import { requireSessionUser } from "@/auth/session";
 import { createSet } from "@/data/sets";
 import { parseSetName } from "@/data/validation";
-import { redirect } from "@/i18n/navigation";
 import type { SetFormState } from "./form-state";
 
 /** Validates on the server so direct form submissions obey the same limits. */
@@ -16,5 +15,6 @@ export async function createSetAction(_previous: SetFormState, data: FormData): 
     return { name: typeof rawName === "string" ? rawName : "", error: parsed.error };
   }
   await createSet(user.id, parsed.value);
-  return redirect({ href: "/sets", locale: await getLocale() });
+  refresh();
+  return { name: "" };
 }

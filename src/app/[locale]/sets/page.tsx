@@ -18,8 +18,8 @@ export default async function SetsPage() {
         <ul className="flex flex-col gap-3">
           {sets.map((set) => (
             <li key={set.id} className="flex items-center justify-between gap-4">
-              <Link href={`/sets/${set.id}`} className="break-words underline">{set.name}</Link>
-              <span>{t("cardCount", { count: set.cardCount })}</span>
+              <Link href={`/sets/${set.id}`} className="min-w-0 break-words underline">{set.name}</Link>
+              <span className="shrink-0">{t("cardCount", { count: set.cardCount })}</span>
             </li>
           ))}
         </ul>
