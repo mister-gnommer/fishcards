@@ -26,6 +26,47 @@
   },
   "SetsPage": {
     "title": "Twoje zestawy",
-    "empty": "Nie masz jeszcze żadnych zestawów. Tworzenie ich już wkrótce."
+    "empty": "Nie masz jeszcze żadnych zestawów.",
+    "name": "Nazwa zestawu",
+    "create": "Utwórz zestaw",
+    "rename": "Zmień nazwę zestawu",
+    "cardCount": "{count, plural, one {# fiszka} few {# fiszki} many {# fiszek} other {# fiszki}}"
+  },
+  "Validation": {
+    "name": {
+      "required": "Nazwa zestawu jest wymagana.",
+      "tooLong": "Nazwa zestawu może mieć najwyżej 100 znaków."
+    },
+    "term": {
+      "required": "Termin jest wymagany.",
+      "tooLong": "Termin może mieć najwyżej 200 znaków."
+    },
+    "description": {
+      "required": "Opis jest wymagany.",
+      "tooLong": "Opis może mieć najwyżej 2000 znaków."
+    }
+  },
+  "DeleteDialog": {
+    "deleteSet": "Usuń zestaw",
+    "deleteCard": "Usuń fiszkę",
+    "cardWarning": "Ta fiszka zostanie trwale usunięta.",
+    "setWarning": "Ten zestaw oraz {count, plural, one {# fiszka zostaną trwale usunięte} few {# fiszki zostaną trwale usunięte} many {# fiszek zostanie trwale usuniętych} other {# fiszki zostaną trwale usunięte}}.",
+    "cancel": "Anuluj",
+    "confirm": "Usuń trwale"
+  },
+  "Cards": {
+    "add": "Dodaj fiszkę",
+    "edit": "Edytuj fiszkę",
+    "save": "Zapisz fiszkę",
+    "term": "Termin",
+    "description": "Opis",
+    "empty": "Ten zestaw nie ma jeszcze fiszek.",
+    "allHidden": "Wszystkie fiszki są ukryte.",
+    "showHidden": "Pokaż ukryte",
+    "hideHidden": "Nie pokazuj ukrytych",
+    "hidden": "Ukryta",
+    "hide": "Ukryj",
+    "unhide": "Odkryj",
+    "back": "Wróć do zestawu"
   }
 }

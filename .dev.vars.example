@@ -8,4 +8,4 @@ GOOGLE_CLIENT_ID=dummy
 GOOGLE_CLIENT_SECRET=dummy
 GITHUB_CLIENT_ID=dummy
 GITHUB_CLIENT_SECRET=dummy
-ALLOWED_EMAILS=e2e@example.com
+ALLOWED_EMAILS=e2e@example.com,e2e-sets@example.com,e2e-sets-other@example.com,e2e-cards@example.com,e2e-cards-other@example.com,e2e-csp@example.com

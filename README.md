@@ -49,6 +49,7 @@ This is a learning helper. You learn from flashcards that you can create yoursel
 - no open sign-up: only emails on an admin-managed allowlist can sign in
 - Cloudflare Workers with the OpenNext adapter + D1 and Drizzle, served at `fishcards.gnommer.pl`
 - next-intl, locale in the URL (`/en`, `/pl`)
+- Pages use a nonce-based CSP set in `src/proxy.ts`.
 - Tailwind + shadcn/ui
 - Vitest + Playwright; GitHub Actions on `main` runs tests, D1 migrations and deploy
 - a set of prompts with structured output; in some cases the user can optionally add their own prompt
@@ -71,6 +72,8 @@ npm run test:e2e           # Playwright against `preview`
 npm run db:generate        # after editing src/db/schema.ts: write a new SQL migration to drizzle/
 npm run cf-typegen         # after editing wrangler.jsonc: regenerate cloudflare-env.d.ts
 ```
+
+Browser tests use one Playwright worker to avoid conflicts between local Cloudflare emulators sharing the D1 database file.
 
 Work goes through pull requests into `main` (GitHub Flow). `.github/workflows/ci.yml` runs lint, typecheck and both test suites on every pull request; a push to `main` (a merged pull request) runs them again, then applies D1 migrations and deploys to `fishcards.gnommer.pl`. Roll back with `npx wrangler rollback`.
 
@@ -96,6 +99,8 @@ Sign-in setup (owner, once):
 ### MVP
 
 Built as four OpenSpec changes, in order: `bootstrap` → `auth` → `sets-and-cards` → `learning-session`. Stats, AI, spaced repetition, import/export, the demo and the final look come after. Every judgment is logged from day one, so stats and spaced repetition can use the full history later.
+
+Completed: `bootstrap`, `auth`, `sets-and-cards`. Next: `learning-session`.
 
 ### design
 

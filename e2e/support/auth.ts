@@ -1,7 +1,7 @@
 import type { BrowserContext } from "@playwright/test";
 import { betterAuth } from "better-auth";
 import { testUtils } from "better-auth/plugins";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { getPlatformProxy } from "wrangler";
 import * as schema from "../../src/db/schema";
@@ -33,7 +33,34 @@ export async function signIn(context: BrowserContext, email: string) {
     const user = test.createUser({ email, name: "E2E User" });
     await test.saveUser(user);
     await context.addCookies(await test.getCookies({ userId: user.id, domain: "localhost" }));
+    // After seeding: this email has one user and session, with no sets or cards; other users remain.
     return { id: user.id, email };
+  } finally {
+    await dispose();
+  }
+}
+
+/** Deletes a test user and inspects its original ids to verify database cascades. */
+export async function deleteUserContent(userId: string): Promise<{
+  setCount: number;
+  cardCount: number;
+  remainingSets: (typeof schema.cardSet.$inferSelect)[];
+  remainingCards: (typeof schema.card.$inferSelect)[];
+}> {
+  const { env, dispose } = await getPlatformProxy<CloudflareEnv>();
+  try {
+    const db = drizzle(env.DB, { schema });
+    const sets = await db.select({ id: schema.cardSet.id }).from(schema.cardSet)
+      .where(eq(schema.cardSet.userId, userId));
+    const setIds = sets.map((set): string => set.id);
+    const cards = setIds.length ? await db.select().from(schema.card)
+      .where(inArray(schema.card.setId, setIds)) : [];
+    await db.delete(schema.user).where(eq(schema.user.id, userId));
+    const remainingSets = setIds.length ? await db.select().from(schema.cardSet)
+      .where(inArray(schema.cardSet.id, setIds)) : [];
+    const remainingCards = setIds.length ? await db.select().from(schema.card)
+      .where(inArray(schema.card.setId, setIds)) : [];
+    return { setCount: sets.length, cardCount: cards.length, remainingSets, remainingCards };
   } finally {
     await dispose();
   }
