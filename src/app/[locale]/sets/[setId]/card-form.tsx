@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useId, type ReactElement } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,7 @@ export function CardForm({ action, setId, card }: {
   action: (previous: CardFormState, data: FormData) => Promise<CardFormState>;
   setId: string;
   card?: { id: string; term: string; description: string };
-}) {
+}): ReactElement {
   const [state, formAction, pending] = useActionState(action, {
     values: { term: card?.term ?? "", description: card?.description ?? "" }, errors: {},
   });

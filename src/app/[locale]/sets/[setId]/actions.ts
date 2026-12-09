@@ -1,5 +1,7 @@
 "use server";
 
+import "server-only";
+
 import { refresh } from "next/cache";
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
@@ -29,7 +31,7 @@ export async function renameSetAction(_previous: SetFormState, data: FormData): 
 }
 
 /** Cascades card removal in the same database statement. */
-export async function deleteSetAction(data: FormData) {
+export async function deleteSetAction(data: FormData): Promise<void> {
   const user = await requireSessionUser();
   const setId = data.get("setId");
   if (typeof setId !== "string" || !(await deleteSet(user.id, setId))) {

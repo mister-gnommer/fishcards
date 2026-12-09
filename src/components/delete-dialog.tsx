@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { ReactElement } from "react";
 import { useFormStatus } from "react-dom";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -10,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 
 /** Prevents a second delete while the first request is pending. */
-function ConfirmDelete() {
+function ConfirmDelete(): ReactElement {
   const { pending } = useFormStatus();
   const t = useTranslations("DeleteDialog");
   return <AlertDialogAction type="submit" variant="destructive" disabled={pending}>{t("confirm")}</AlertDialogAction>;
@@ -22,7 +23,7 @@ export function DeleteDialog({ action, setId, cardId, cardCount }: {
   setId: string;
   cardId?: string;
   cardCount?: number;
-}) {
+}): ReactElement {
   const t = useTranslations("DeleteDialog");
   return (
     <AlertDialog>

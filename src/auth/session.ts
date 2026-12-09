@@ -1,3 +1,5 @@
+import "server-only";
+
 import { headers } from "next/headers";
 import { cache } from "react";
 import { getLocale } from "next-intl/server";
@@ -23,7 +25,7 @@ export const getSessionUser = cache(async () => {
 });
 
 /** Requires a still-allowlisted session for pages and every mutation entry point. */
-export async function requireSessionUser() {
+export async function requireSessionUser(): Promise<NonNullable<Awaited<ReturnType<typeof getSessionUser>>>> {
   const user = await getSessionUser();
   if (!user) {
     return redirect({ href: "/", locale: await getLocale() });

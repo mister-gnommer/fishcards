@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 /** Creates through the real form and opens the new set. */
-export async function createSet(page: Page, name: string) {
+export async function createSet(page: Page, name: string): Promise<string> {
   await page.goto("/en/sets");
   await page.getByLabel("Set name").fill(name);
   await page.getByRole("button", { name: "Create set", exact: true }).click();
@@ -12,7 +12,7 @@ export async function createSet(page: Page, name: string) {
 }
 
 /** Adds a card through the real form and waits for the refreshed list. */
-export async function addCard(page: Page, term: string, description: string) {
+export async function addCard(page: Page, term: string, description: string): Promise<void> {
   const before = await page.getByRole("article").count();
   await page.getByLabel("Term", { exact: true }).fill(term);
   await page.getByLabel("Description", { exact: true }).fill(description);
@@ -22,10 +22,10 @@ export async function addCard(page: Page, term: string, description: string) {
 }
 
 /** Simulates a caller posting foreign ids through an otherwise legitimate form. */
-export async function setFormIds(form: Locator, ids: Record<string, string>) {
-  await form.evaluate((form, values) => {
+export async function setFormIds(form: Locator, ids: Record<string, string>): Promise<void> {
+  await form.evaluate((form, values): void => {
     // Apply at submission so hydration cannot restore the original hidden inputs.
-    form.addEventListener("submit", () => {
+    form.addEventListener("submit", (): void => {
       for (const element of form.querySelectorAll('input[type="hidden"]')) {
         if (element instanceof HTMLInputElement && values[element.name] !== undefined) {
           element.value = values[element.name];

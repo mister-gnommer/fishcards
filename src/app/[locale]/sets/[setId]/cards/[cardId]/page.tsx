@@ -1,3 +1,6 @@
+import "server-only";
+
+import type { ReactElement } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireSessionUser } from "@/auth/session";
@@ -7,7 +10,7 @@ import { editCardAction } from "../../card-actions";
 import { CardForm } from "../../card-form";
 
 /** Resolves a card only inside its owner's requested set. */
-export default async function EditCardPage({ params }: PageProps<"/[locale]/sets/[setId]/cards/[cardId]">) {
+export default async function EditCardPage({ params }: PageProps<"/[locale]/sets/[setId]/cards/[cardId]">): Promise<ReactElement> {
   const user = await requireSessionUser();
   const { setId, cardId } = await params;
   const card = await getCard(user.id, setId, cardId);

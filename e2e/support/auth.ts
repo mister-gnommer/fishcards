@@ -41,13 +41,18 @@ export async function signIn(context: BrowserContext, email: string) {
 }
 
 /** Deletes a test user and inspects its original ids to verify database cascades. */
-export async function deleteUserContent(userId: string) {
+export async function deleteUserContent(userId: string): Promise<{
+  setCount: number;
+  cardCount: number;
+  remainingSets: (typeof schema.cardSet.$inferSelect)[];
+  remainingCards: (typeof schema.card.$inferSelect)[];
+}> {
   const { env, dispose } = await getPlatformProxy<CloudflareEnv>();
   try {
     const db = drizzle(env.DB, { schema });
     const sets = await db.select({ id: schema.cardSet.id }).from(schema.cardSet)
       .where(eq(schema.cardSet.userId, userId));
-    const setIds = sets.map((set) => set.id);
+    const setIds = sets.map((set): string => set.id);
     const cards = setIds.length ? await db.select().from(schema.card)
       .where(inArray(schema.card.setId, setIds)) : [];
     await db.delete(schema.user).where(eq(schema.user.id, userId));

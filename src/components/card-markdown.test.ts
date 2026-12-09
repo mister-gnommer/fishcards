@@ -1,7 +1,10 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { cardUrl } from "./card-markdown";
 
-it("allows only web, mail and same-site relative links", () => {
+// Next resolves this marker internally. Vitest runs outside Next.
+vi.mock("server-only", (): object => ({}));
+
+it("allows only web, mail and same-site relative links", (): void => {
   for (const url of ["https://example.com", "http://example.com", "mailto:a@example.com", "/en/sets", "../sets", "#term", "?hidden=1"]) {
     expect(cardUrl(url)).toBe(url);
   }

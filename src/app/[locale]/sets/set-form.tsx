@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useId, type ReactElement } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,7 @@ export function SetForm({ action, name = "", setId }: {
   action: (previous: SetFormState, data: FormData) => Promise<SetFormState>;
   name?: string;
   setId?: string;
-}) {
+}): ReactElement {
   const [state, formAction, pending] = useActionState(action, { name });
   const id = useId();
   const t = useTranslations("SetsPage");

@@ -1,3 +1,6 @@
+import "server-only";
+
+import type { ReactElement } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireSessionUser } from "@/auth/session";
@@ -13,7 +16,7 @@ import { addCardAction, deleteCardAction, hideCardAction } from "./card-actions"
 import { CardForm } from "./card-form";
 
 /** Missing and foreign sets share the same localized not-found response. */
-export default async function SetPage({ params, searchParams }: PageProps<"/[locale]/sets/[setId]">) {
+export default async function SetPage({ params, searchParams }: PageProps<"/[locale]/sets/[setId]">): Promise<ReactElement> {
   const user = await requireSessionUser();
   const { setId } = await params;
   const set = await getSet(user.id, setId);
@@ -40,13 +43,15 @@ export default async function SetPage({ params, searchParams }: PageProps<"/[loc
       </Link>
       {cards.length === 0 && <p>{c(set.cardCount === 0 ? "empty" : "allHidden")}</p>}
       <div className="flex flex-col gap-4">
-        {cards.map((card) => (
-          <article key={card.id} className={`min-w-0 rounded-lg border p-4 [&_ul]:list-inside [&_ul]:list-disc [&_ol]:list-inside [&_ol]:list-decimal ${card.hidden ? "border-dashed bg-muted/50" : ""}`}>
+        {cards.map((card): ReactElement => (
+          <article key={card.id} className={`rounded-lg border p-4 ${card.hidden ? "border-dashed bg-muted/50" : ""}`}>
             {card.hidden && <span className="rounded bg-muted px-2 py-1 text-sm">{c("hidden")}</span>}
-            <div className={`break-words font-semibold ${card.hidden ? "text-muted-foreground" : ""}`}><CardMarkdown>{card.term}</CardMarkdown></div>
-            <div className={`mt-2 line-clamp-4 break-words ${card.hidden ? "text-muted-foreground" : ""}`}>
-              <CardMarkdown>{card.description}</CardMarkdown>
-            </div>
+            <CardMarkdown className={`break-words font-semibold ${card.hidden ? "text-muted-foreground" : ""}`}>
+              {card.term}
+            </CardMarkdown>
+            <CardMarkdown className={`mt-2 line-clamp-4 break-words ${card.hidden ? "text-muted-foreground" : ""}`}>
+              {card.description}
+            </CardMarkdown>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <Link href={`/sets/${setId}/cards/${card.id}`} className="underline">{c("edit")}</Link>
               <form action={hideCardAction}>

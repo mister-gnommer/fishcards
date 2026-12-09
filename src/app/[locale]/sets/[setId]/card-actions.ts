@@ -1,5 +1,7 @@
 "use server";
 
+import "server-only";
+
 import { refresh, revalidatePath } from "next/cache";
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
@@ -10,7 +12,7 @@ import { redirect } from "@/i18n/navigation";
 import type { CardFormState } from "../form-state";
 
 /** Only text entries can name rows; ownership is checked by every data query. */
-function formId(data: FormData, name: "setId" | "cardId") {
+function formId(data: FormData, name: "setId" | "cardId"): string {
   const value = data.get(name);
   if (typeof value !== "string") {
     notFound();
@@ -19,7 +21,10 @@ function formId(data: FormData, name: "setId" | "cardId") {
 }
 
 /** Retains the original submitted text alongside validation error keys. */
-function cardFields(data: FormData) {
+function cardFields(data: FormData): {
+  parsed: ReturnType<typeof parseCard>;
+  values: CardFormState["values"];
+} {
   const term = data.get("term");
   const description = data.get("description");
   return {
@@ -65,7 +70,7 @@ export async function editCardAction(_previous: CardFormState, data: FormData): 
 }
 
 /** Treats a foreign card exactly like a missing card. */
-export async function hideCardAction(data: FormData) {
+export async function hideCardAction(data: FormData): Promise<void> {
   const user = await requireSessionUser();
   const setId = formId(data, "setId");
   const cardId = formId(data, "cardId");
@@ -77,7 +82,7 @@ export async function hideCardAction(data: FormData) {
 }
 
 /** Removes only a card owned by the authenticated user and in the supplied set. */
-export async function deleteCardAction(data: FormData) {
+export async function deleteCardAction(data: FormData): Promise<void> {
   const user = await requireSessionUser();
   if (!(await deleteCard(user.id, formId(data, "setId"), formId(data, "cardId")))) {
     notFound();
